@@ -1,0 +1,9 @@
+{
+  "name": "bellcom/bc_convert",
+  "description": "Drupal document conversion gateway and client management",
+  "type": "drupal-module",
+  "require": {
+    "php": ">=8.3",
+    "drupal/core": "^11"
+  }
+}

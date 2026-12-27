@@ -1,0 +1,51 @@
+bc_convert.dashboard:
+  path: '/admin/config/services/bc-convert'
+  defaults:
+    _controller: '\Drupal\bc_convert\Controller\DashboardController::overview'
+    _title: 'BC Convert'
+  requirements:
+    _permission: 'administer bc convert'
+  options:
+    _admin_route: true
+    no_cache: true
+bc_convert.client_add:
+  path: '/admin/config/services/bc-convert/add'
+  defaults:
+    _form: '\Drupal\bc_convert\Form\ClientForm'
+    _title: 'Add client'
+  requirements:
+    _permission: 'administer bc convert'
+  options:
+    _admin_route: true
+bc_convert.client_edit:
+  path: '/admin/config/services/bc-convert/client/{client_id}/edit'
+  defaults:
+    _form: '\Drupal\bc_convert\Form\ClientForm'
+    _title: 'Edit client'
+  requirements:
+    _permission: 'administer bc convert'
+    client_id: '[a-z][a-z0-9_]{2,63}'
+  options:
+    _admin_route: true
+bc_convert.client_token:
+  path: '/admin/config/services/bc-convert/client/{client_id}/token/{operation}'
+  defaults:
+    _form: '\Drupal\bc_convert\Form\ClientTokenForm'
+    _title: 'Manage API token'
+  requirements:
+    _permission: 'administer bc convert'
+    client_id: '[a-z][a-z0-9_]{2,63}'
+    operation: 'issue|revoke'
+  options:
+    _admin_route: true
+    no_cache: true
+bc_convert.api_status:
+  path: '/api/bc-convert/v1/status'
+  defaults:
+    _controller: '\Drupal\bc_convert\Controller\ApiController::status'
+  requirements:
+    # The controller checks the Bearer token before disclosing client data.
+    _access: 'TRUE'
+  methods: [GET]
+  options:
+    no_cache: true

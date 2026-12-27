@@ -1,0 +1,14 @@
+services:
+  bc_convert.registry:
+    class: Drupal\bc_convert\Service\ClientRegistry
+    arguments: ['@database', '@datetime.time']
+  bc_convert.tokens:
+    class: Drupal\bc_convert\Service\TokenStore
+    factory: ['Drupal\bc_convert\Service\TokenStore', 'fromSettings']
+    arguments: ['%app.root%']
+  bc_convert.client_manager:
+    class: Drupal\bc_convert\Service\ClientManager
+    arguments: ['@bc_convert.registry', '@bc_convert.tokens', '@lock']
+  bc_convert.authenticator:
+    class: Drupal\bc_convert\Service\TokenAuthenticator
+    arguments: ['@bc_convert.registry', '@bc_convert.tokens']

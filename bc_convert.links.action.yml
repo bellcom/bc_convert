@@ -1,0 +1,5 @@
+bc_convert.client_add:
+  route_name: bc_convert.client_add
+  title: 'Add client'
+  appears_on:
+    - bc_convert.dashboard

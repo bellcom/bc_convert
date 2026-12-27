@@ -1,0 +1,5 @@
+bc_convert.dashboard:
+  title: 'BC Convert'
+  description: 'Manage clients, tokens and conversion statistics.'
+  route_name: bc_convert.dashboard
+  parent: system.admin_config_services

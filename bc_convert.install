@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Installation and schema hooks for BC Convert.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function bc_convert_schema(): array {
+  return [
+    'bc_convert_client' => [
+      'description' => 'Registered API clients and operational statistics. Tokens are never stored here.',
+      'fields' => [
+        'id' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE],
+        'label' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+        'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'changed' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'last_call' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'last_attempt' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'last_success' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'last_error' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['id'],
+    ],
+  ];
+}

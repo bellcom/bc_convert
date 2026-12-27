@@ -1,0 +1,6 @@
+/vendor/
+.env
+.env.*
+*.token
+*.sha256
+*.pem

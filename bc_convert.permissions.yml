@@ -1,0 +1,4 @@
+administer bc convert:
+  title: 'Administer BC Convert'
+  description: 'Manage converter clients and issue or revoke their API tokens.'
+  restrict access: true
