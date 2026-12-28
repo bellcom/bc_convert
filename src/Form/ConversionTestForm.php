@@ -10,6 +10,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * Administrator-only test conversion; does not affect client statistics.
@@ -49,17 +50,26 @@ final class ConversionTestForm extends FormBase {
     return $form;
   }
 
-  private function upload(FormStateInterface $form_state): mixed {
-    $files = $form_state->getValue('document');
-    return is_array($files) && count($files) === 1 ? reset($files) : NULL;
+  private function upload(): ?UploadedFile {
+    // A single Drupal file element posts files[document]. Read Symfony's
+    // original upload instead of the form value, which can cast the object
+    // to an array of its properties.
+    $files = \Drupal::request()->files->all()['files'] ?? NULL;
+    $upload = is_array($files) ? ($files['document'] ?? NULL) : NULL;
+    return $upload instanceof UploadedFile ? $upload : NULL;
   }
 
   public function validateForm(array &$form, FormStateInterface $form_state): void {
     try {
-      $this->worker->validateUpload($this->upload($form_state));
+      $this->worker->validateUpload($this->upload());
     }
-    catch (ConversionException) {
-      $form_state->setErrorByName('document', $this->t('Select a supported document up to 10 MiB.'));
+    catch (ConversionException $e) {
+      $message = match ($e->reason) {
+        'invalid_size' => $this->t('The document must be non-empty and no larger than 10 MiB.'),
+        'unsupported_format' => $this->t('This file extension is not supported. Select DOCX, XLSX, PPTX, ODT, ODS, ODP or TXT.'),
+        default => $this->t('No valid file was received. Select a document and check the upload size limit.'),
+      };
+      $form_state->setErrorByName('document', $message);
     }
     if (!in_array($form_state->getValue('metadata'), WorkerClient::POLICIES, TRUE)) {
       $form_state->setErrorByName('metadata', $this->t('Select a valid metadata policy.'));
@@ -68,7 +78,7 @@ final class ConversionTestForm extends FormBase {
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     try {
-      $result = $this->worker->convert($this->upload($form_state), (string) $form_state->getValue('metadata'));
+      $result = $this->worker->convert($this->upload(), (string) $form_state->getValue('metadata'));
       $form_state->setResponse($this->worker->download($result));
     }
     catch (ConversionException $e) {
