@@ -1,0 +1,16 @@
+[Unit]
+Description=BC Convert private conversion socket
+
+[Socket]
+ListenStream=/run/bc-convert/worker.sock
+Accept=yes
+SocketUser=bcconvert
+SocketGroup=bcconvert
+SocketMode=0600
+DirectoryMode=0755
+MaxConnections=1
+Backlog=4
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,27 @@
+[Unit]
+Description=BC Convert isolated conversion job
+CollectMode=inactive-or-failed
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 /usr/local/libexec/bc-convert-worker.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+DynamicUser=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+InaccessiblePaths=-/var/www -/var/lib/bc_convert -/run/mysqld
+WorkingDirectory=/tmp
+UMask=0077
+LimitFSIZE=128M
+MemoryMax=1G
+CPUQuota=100%
+TasksMax=128
+RuntimeMaxSec=110s
+TimeoutStopSec=5s
+KillMode=control-group

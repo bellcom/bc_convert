@@ -20,9 +20,29 @@ function bc_convert_schema(): array {
         'last_call' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
         'last_attempt' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
         'last_success' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'metadata_policy' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => 'strip'],
+        'last_duration_ms' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        'last_error_code' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
         'last_error' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
       ],
       'primary key' => ['id'],
     ],
   ];
+}
+
+/**
+ * Adds per-client metadata policy and conversion result fields.
+ */
+function bc_convert_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  $fields = [
+    'metadata_policy' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => 'strip'],
+    'last_duration_ms' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+    'last_error_code' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+  ];
+  foreach ($fields as $name => $definition) {
+    if (!$schema->fieldExists('bc_convert_client', $name)) {
+      $schema->addField('bc_convert_client', $name, $definition);
+    }
+  }
 }

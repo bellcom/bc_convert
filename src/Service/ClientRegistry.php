@@ -46,22 +46,22 @@ final class ClientRegistry {
     return $clients;
   }
 
-  public function create(string $id, string $label): void {
-    if (!self::validId($id) || trim($label) === '' || mb_strlen($label) > 255) {
+  public function create(string $id, string $label, string $policy = 'strip'): void {
+    if (!self::validId($id) || trim($label) === '' || mb_strlen($label) > 255 || !in_array($policy, WorkerClient::POLICIES, TRUE)) {
       throw new \InvalidArgumentException('Invalid client metadata.');
     }
     $now = $this->time->getCurrentTime();
     $this->database->insert('bc_convert_client')
-      ->fields(['id' => $id, 'label' => trim($label), 'created' => $now, 'changed' => $now])
+      ->fields(['id' => $id, 'label' => trim($label), 'metadata_policy' => $policy, 'created' => $now, 'changed' => $now])
       ->execute();
   }
 
-  public function rename(string $id, string $label): void {
-    if (!self::validId($id) || trim($label) === '' || mb_strlen($label) > 255) {
+  public function rename(string $id, string $label, string $policy = 'strip'): void {
+    if (!self::validId($id) || trim($label) === '' || mb_strlen($label) > 255 || !in_array($policy, WorkerClient::POLICIES, TRUE)) {
       throw new \InvalidArgumentException('Invalid client metadata.');
     }
     $this->database->update('bc_convert_client')
-      ->fields(['label' => trim($label), 'changed' => $this->time->getCurrentTime()])
+      ->fields(['label' => trim($label), 'metadata_policy' => $policy, 'changed' => $this->time->getCurrentTime()])
       ->condition('id', $id)
       ->execute();
   }
@@ -73,6 +73,25 @@ final class ClientRegistry {
       ->condition('id', $id)
       ->condition('last_call', $now, '<')
       ->execute();
+  }
+
+  public function recordAttempt(string $id): void {
+    $this->database->update('bc_convert_client')
+      ->fields(['last_attempt' => $this->time->getCurrentTime()])
+      ->condition('id', $id)
+      ->execute();
+  }
+
+  public function recordResult(string $id, int $duration, ?string $error = NULL): void {
+    $fields = ['last_duration_ms' => max(0, min(120000, $duration))];
+    if ($error === NULL) {
+      $fields['last_success'] = $this->time->getCurrentTime();
+    }
+    else {
+      $fields['last_error'] = $this->time->getCurrentTime();
+      $fields['last_error_code'] = $error;
+    }
+    $this->database->update('bc_convert_client')->fields($fields)->condition('id', $id)->execute();
   }
 
 }

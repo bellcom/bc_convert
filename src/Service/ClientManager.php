@@ -33,14 +33,14 @@ final class ClientManager {
     }
   }
 
-  public function create(string $id, string $label): void {
-    $this->withLock($id, function () use ($id, $label): void {
+  public function create(string $id, string $label, string $policy = 'strip'): void {
+    $this->withLock($id, function () use ($id, $label, $policy): void {
       if ($this->registry->get($id) !== NULL) {
         throw new \DomainException('Client already exists.');
       }
       // Do not reactivate an orphaned verifier after uninstall or restoration.
       $this->tokens->revoke($id);
-      $this->registry->create($id, $label);
+      $this->registry->create($id, $label, $policy);
     });
   }
 

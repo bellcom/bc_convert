@@ -6,6 +6,7 @@ namespace Drupal\bc_convert\Form;
 
 use Drupal\bc_convert\Service\ClientManager;
 use Drupal\bc_convert\Service\ClientRegistry;
+use Drupal\bc_convert\Service\WorkerClient;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -45,12 +46,21 @@ final class ClientForm extends FormBase {
       '#disabled' => $client_id !== NULL,
       '#description' => $this->t('Use 3–64 lowercase letters, digits or underscores, starting with a letter. The ID cannot be changed.'),
     ];
+    $form['metadata_policy'] = [
+      '#type' => 'radios', '#title' => $this->t('Document metadata'), '#required' => TRUE,
+      '#default_value' => $client['metadata_policy'] ?? 'strip',
+      '#options' => ['strip' => $this->t('Remove document properties and XMP'), 'preserve' => $this->t('Preserve exported metadata')],
+      '#description' => $this->t('Applies to API conversions. Does not redact visible contents or all hidden PDF structures.'),
+    ];
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = ['#type' => 'submit', '#value' => $this->t('Save client'), '#button_type' => 'primary'];
     return $form;
   }
 
   public function validateForm(array &$form, FormStateInterface $form_state): void {
+    if (!in_array($form_state->getValue('metadata_policy'), WorkerClient::POLICIES, TRUE)) {
+      $form_state->setErrorByName('metadata_policy', $this->t('Select a valid metadata policy.'));
+    }
     if (trim((string) $form_state->getValue('label')) === '') {
       $form_state->setErrorByName('label', $this->t('Enter a client name.'));
     }
@@ -68,12 +78,13 @@ final class ClientForm extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $label = trim((string) $form_state->getValue('label'));
     $existing = $form_state->get('existing_client');
+    $policy = (string) $form_state->getValue('metadata_policy');
     try {
       if ($existing === NULL) {
-        $this->manager->create((string) $form_state->getValue('client_id'), $label);
+        $this->manager->create((string) $form_state->getValue('client_id'), $label, $policy);
       }
       else {
-        $this->registry->rename($existing, $label);
+        $this->registry->rename($existing, $label, $policy);
       }
       $this->messenger()->addStatus($this->t('Client saved.'));
       $form_state->setRedirect('bc_convert.dashboard');

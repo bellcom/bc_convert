@@ -12,3 +12,5 @@ services:
   bc_convert.authenticator:
     class: Drupal\bc_convert\Service\TokenAuthenticator
     arguments: ['@bc_convert.registry', '@bc_convert.tokens']
+  bc_convert.worker:
+    class: Drupal\bc_convert\Service\WorkerClient

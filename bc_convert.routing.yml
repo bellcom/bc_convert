@@ -49,3 +49,23 @@ bc_convert.api_status:
   methods: [GET]
   options:
     no_cache: true
+bc_convert.test:
+  path: '/admin/config/services/bc-convert/test'
+  defaults:
+    _form: '\Drupal\bc_convert\Form\ConversionTestForm'
+    _title: 'Test conversion'
+  requirements:
+    _permission: 'administer bc convert'
+  options:
+    _admin_route: true
+    no_cache: true
+bc_convert.api_convert:
+  path: '/api/bc-convert/v1/convert'
+  defaults:
+    _controller: '\Drupal\bc_convert\Controller\ApiController::convert'
+  requirements:
+    # The controller checks the Bearer token and the deployment feature flag.
+    _access: 'TRUE'
+  methods: [POST]
+  options:
+    no_cache: true
